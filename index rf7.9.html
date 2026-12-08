@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refleksi Kita</title>
+  
+  <!-- Google Fonts: Pacifico (Judul Ekspresif) & Quicksand (Teks Nyaman Dibaca) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. VARIABEL WARNA & DASAR HALAMAN
+       ========================================================================== */
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 50%, #e0f2fe 100%);
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --text-main: #334155;
+      --text-muted: #64748b;
+      --accent-pink: #ec4899;
+      --accent-purple: #8b5cf6;
+      --accent-blue: #38bdf8;
+      --envelope-front: #fbcfe8;
+      --envelope-back: #f472b6;
+      --envelope-flap: #f9a8d4;
+      --shadow-soft: 0 10px 25px -5px rgba(139, 92, 246, 0.12), 0 8px 10px -6px rgba(236, 72, 153, 0.08);
+      --shadow-hover: 0 20px 30px -10px rgba(139, 92, 246, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Container Utama */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       2. HEADER & ANIMASI AMPLOP PEMBUKA
+       ========================================================================== */
+    header {
+      text-align: center;
+      padding: 2rem 0 3rem;
+    }
+
+    .badge-tahun {
+      display: inline-block;
+      background: #ffffff;
+      color: var(--accent-purple);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.12);
+      margin-bottom: 1rem;
+      letter-spacing: 0.5px;
+    }
+
+    h1.judul-utama {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      display: inline-block;
+    }
+
+    h1.judul-utama:hover {
+      transform: scale(1.03);
+    }
+
+    .subjudul {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      max-width: 800px;
+      margin: 0 auto 2rem;
+      font-weight: 500;
+    }
+
+    /* Komponen Amplop Interaktif */
+    .envelope-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 1rem auto 1.5rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .envelope {
+      position: relative;
+      width: 240px;
+      height: 150px;
+      background: var(--envelope-back);
+      border-radius: 0 0 14px 14px;
+      box-shadow: var(--shadow-soft);
+      margin-top: 40px;
+    }
+
+    /* Tutup Segitiga Atas Amplop */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 120px solid transparent;
+      border-right: 120px solid transparent;
+      border-top: 85px solid var(--envelope-flap);
+      transform-origin: top;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s;
+      z-index: 4;
+    }
+
+    /* Kertas Surat di Dalam Amplop */
+    .envelope-letter {
+      position: absolute;
+      bottom: 10px;
+      left: 15px;
+      width: 210px;
+      height: 130px;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1) 0.2s;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .envelope-letter p {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-purple);
+      line-height: 1.4;
+    }
+
+    .envelope-letter span {
+      font-size: 1.3rem;
+      margin-bottom: 4px;
+    }
+
+    /* Kantong Depan Amplop */
+    .envelope-pocket {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 120px solid var(--envelope-front);
+      border-right: 120px solid #f9a8d4;
+      border-bottom: 75px solid #fbcfe8;
+      border-top: 75px solid transparent;
+      border-radius: 0 0 14px 14px;
+      z-index: 3;
+    }
+
+    /* State Amplop Terbuka */
+    .envelope.is-open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope.is-open .envelope-letter {
+      transform: translateY(-58px);
+      z-index: 3;
+    }
+
+    .envelope-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       3. GALERI FOTO KENANGAN KELAS
+       ========================================================================== */
+    .section-title {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .section-title h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 4rem;
+    }
+
+    .photo-card {
+      background: #ffffff;
+      padding: 0.75rem 0.75rem 1rem;
+      border-radius: 18px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .photo-card:hover {
+      transform: translateY(-6px) rotate(1deg);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .photo-card:nth-child(even):hover {
+      transform: translateY(-6px) rotate(-1deg);
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #fce7f3, #e0e7ff);
+      position: relative;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s ease;
+    }
+
+    .photo-card:hover .photo-frame img {
+      transform: scale(1.05);
+    }
+
+    .photo-caption {
+      margin-top: 0.75rem;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       4. KARTU PESAN SISWA (MUNCUL BERTAHAP SAAT SCROLL)
+       ========================================================================== */
+    .messages-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .message-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 22px;
+      padding: 1.6rem;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow: hidden;
+      
+      /* Kondisi awal sebelum terlihat di layar (untuk animasi scroll) */
+      opacity: 0;
+      transform: translateY(35px) scale(0.97);
+      transition: opacity 0.65s ease-out, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    }
+
+    /* Garis aksen surat di bagian atas kartu */
+    .message-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple), var(--accent-blue));
+    }
+
+    /* State saat kartu masuk viewport */
+    .message-card.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Efek Hover Kartu Terangkat */
+    .message-card.is-visible:hover {
+      transform: translateY(-7px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      gap: 0.75rem;
+    }
+
+    .student-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .avatar-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fbcfe8, #ddd6fe);
+      color: var(--accent-purple);
+      font-weight: 700;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(139, 92, 246, 0.15);
+    }
+
+    .student-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .student-nickname {
+      font-size: 0.82rem;
+      color: var(--accent-pink);
+      font-weight: 600;
+    }
+
+    .sticker-badge {
+      font-size: 1.4rem;
+      background: #fdf2f8;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .message-body {
+      font-size: 0.96rem;
+      color: #475569;
+      font-weight: 500;
+      position: relative;
+    }
+
+    .message-tag {
+      display: inline-block;
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      background: #f3e8ff;
+      color: var(--accent-purple);
+    }
+
+    /* ==========================================================================
+       5. FOOTER & EFEK PARTIKEL JATUH (HATI / CONFETTI)
+       ========================================================================== */
+    footer {
+      text-align: center;
+      margin-top: 4.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px dashed rgba(139, 92, 246, 0.25);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .floating-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .floating-item {
+      position: absolute;
+      top: -30px;
+      font-size: 1.1rem;
+      opacity: 0.65;
+      animation: fallDown linear forwards;
+    }
+
+    @keyframes fallDown {
+      0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.7;
+      }
+      85% {
+        opacity: 0.7;
+      }
+      100% {
+        transform: translateY(105vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* ==========================================================================
+       6. AKSESIBILITAS: PREFERS-REDUCED-MOTION
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .message-card {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .floating-container {
+        display: none !important;
+      }
+    }
+
+    /* Penyesuaian Layar Kecil (HP) */
+    @media (max-width: 480px) {
+      .container {
+        padding: 1.25rem 1rem 3rem;
+      }
+      .messages-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Lapisan Animasi Hati / Confetti Halus -->
+  <div class="floating-container" id="floatingContainer" aria-hidden="true"></div>
+
+  <div class="container">
+    <!-- ======================================================================
+         BAGIAN HEADER & JUDUL KELAS
+         [UBAH DI SINI]: Ganti nama kelas, tahun angkatan, dan kalimat pembuka
+         ====================================================================== -->
+    <header>
+      <br>
+      <h1 class="judul-utama" id="mainTitle" title="Klik untuk membuka/menutup surat">
+        Satu Semester Bersama VII.9
+      </h1>
+      <p class="subjudul">
+        Terima kasih sudah menjadi bagian dari satu semester yang berharga ini. Maaf jika di beberapa waktu, ego sempat lebih tinggi dari empati hingga membuat kebersamaan kita kurang nyaman. Terkadang, arti menghargai memang baru benar-benar dipahami setelah semuanya berlalu, dan semoga dari situ ada ruang untuk terus bertumbuh menjadi lebih baik.
+      </p>
+
+      <!-- Amplop Interaktif -->
+      <div class="envelope-wrapper" id="envelopeTrigger" role="button" tabindex="0" aria-label="Buka atau tutup amplop pesan kelas">
+        <div class="envelope" id="classEnvelope">
+          <div class="envelope-flap"></div>
+          <div class="envelope-letter">
+            
+            <p>Untuk Kita Semua,<br>Semoga Allah mudahkan langkah kita</p>
+            <span>💌</span>
+          </div>
+          <div class="envelope-pocket"></div>
+        </div>
+        <span class="envelope-hint">Klik amplop atau judul di atas untuk membuka/menutup surat</span>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         BAGIAN GALERI FOTO KENANGAN
+         [UBAH DI SINI]: Ganti atribut src="..." pada tag <img> dengan path
+         file foto lokal (contoh: "foto/studytour.jpg") atau URL foto asli Anda.
+         ====================================================================== -->
+    <section aria-labelledby="heading-galeri">
+      <div class="section-title">
+        <h2 id="heading-galeri">📸 Potret Kebersamaan Kita</h2>
+      </div>
+
+      <div class="gallery-grid">
+        <!-- Foto 1 -->
+        <figure class="photo-card">
+          <div class="photo-frame">
+            <!-- Ganti URL picsum di bawah ini dengan foto kelas ke-1 -->
+            <img src="https://i.ibb.co.com/992HYNqf/IMG-20260727-WA0034.jpg" alt="Foto bersama seluruh siswa di depan kelas" loading="lazy">
+          </div>
+          <figcaption class="photo-caption">Pertama kali foto sekelass 🎒</figcaption>
+        </figure>
+
+        <!-- Foto 2 -->
+        <figure class="photo-card">
+          <div class="photo-frame">
+            <!-- Ganti URL picsum di bawah ini dengan foto kelas ke-2 -->
+            <img src="https://i.ibb.co.com/d4kn0vPm/IMG-20260813-WA0211.jpg" alt="Keseruan lomba classmeeting di sekolah" loading="lazy">
+          </div>
+          <figcaption class="photo-caption">Kelas 7.9 ga kalah lo kalo lombaa 🏆</figcaption>
+        </figure>
+
+        <!-- Foto 3 -->
+        <figure class="photo-card">
+          <div class="photo-frame">
+            <!-- Ganti URL picsum di bawah ini dengan foto kelas ke-3 -->
+            <img src="https://i.ibb.co.com/C5SpG5pK/IMG-20260903-WA0042.jpg" alt="Kerja kelompok dan diskusi proyek siswa" loading="lazy">
+          </div>
+          <figcaption class="photo-caption">Foto di luar dulu nihh 💡</figcaption>
+        </figure>
+
+        <!-- Foto 4 -->
+        <figure class="photo-card">
+          <div class="photo-frame">
+            <!-- Ganti URL picsum di bawah ini dengan foto kelas ke-4 -->
+            <img src="https://i.ibb.co.com/9HTyWknv/IMG-20261125-WA0050.jpg" alt="Momen perayaan hari guru dan foto candid" loading="lazy">
+          </div>
+          <figcaption class="photo-caption">Momen hari guru, sayangnya ada beberapa memlilih pergi.. 💐</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BAGIAN PESAN-PESAN SISWA
+         (Kartu dirender otomatis dari array JavaScript di bagian bawah)
+         ====================================================================== -->
+    <section aria-labelledby="heading-pesan">
+      <div class="section-title">
+        <h2 id="heading-pesan">✉️ Surat Kecil dari Teman-Teman</h2>
+        <h4>Dibaca dengan sepenuh hati yaa :D </h4>
+      </div>
+
+      <div class="messages-grid" id="messagesContainer">
+        <!-- Kartu pesan akan dimunculkan di sini oleh JavaScript -->
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      Refleksi Kelas VII.9
+    </footer>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       DATA PESAN SISWA
+       [UBAH DI SINI]: Tambah, hapus, atau edit objek pesan di dalam array ini.
+       ========================================================================== */
+    const daftarPesanSiswa = [
+      {
+        nama: "Alya",
+        stiker: "🥹",
+        kategori: "Harapan",
+        pesan: "Tolong ya teman-teman sifat, perkataan, perbuatan kalian itu dijaga dan jangan asal ngelakuin hal yg kalian mau atau semena-mena karena mungkin bagi kalian biasa saja atau cuma bercanda  bagi orang lain enggak. Kita tuh gatau lohh, siapa tau orang itu punya ruminansi.....  Anxiety disorder......  Depresi..... PTSD....... Kita gatau suatu kondisi mental orang lain jadi pliss, itu tuh ngaruh bgtt dan sifat, perkataan, perlakuan kalian itu siapa tau masih membekas di kepala orang itu.... Apalagi kalo orang itu punya ruminansi, asal kalian tau punya ruminansi itu gaenak banget"
+      },
+                  {
+        nama: "Rindi",
+        stiker: "💖",
+        kategori: "Harapan",
+        pesan: "Saya disini mau menyampaikan beberapa hal, pertama:saya meminta maaf jika perilaku saya membuat teman teman tidak nyaman, kedua, saya berterimakasih karna kalian tetap ingin menerima saya, ketiga, saya ingin semua orang intropeksi diri, tanpa merasa (ah, aku kan anak baik baik, ga perlu minta maaf) walau kita memang terlihat baik namun belum tentu kita tidak pernah membuat seseorang tidak nyaman, tolong hargai batasan, dan selalu ucapkan 5 kata ajaib, maaf, tolong, terimakasih, permisi, silahkan, semoga kita semua dapat menjadi kelas yang sopan dan saling menghargai ^^"
+      },
+      {
+        nama: "Akifa",
+        stiker: "🌟",
+        kategori: "Harapan",
+        pesan: "Makasih udah bikin hari-hari di kelas ini nggak pernah beneran datar—selalu ada aja cerita, tawa, dan drama kecil yang entah gimana bikin kita makin deket. Ke mana pun arah langkah kita abis ini, semoga kita selalu nemuin alasan buat pulang dan saling nyapa. Dari mulai nungguin bel bunyi, panik bareng pas tugas mepet, sampai ketawa gara-gara hal nggak penting di belakang kelas—semua itu bakal kerasa banget bedanya kalau udah nggak bareng lagi. Sukses terus ya kalian, jangan sombong kalau udah sibuk! Kelas ini mungkin cuma satu bab di hidup kita, tapi isinya penuh banget sama orang-orang yang bikin prosesnya jadi berharga. Sampai ketemu di versi terbaik kita masing-masing"
+      },
+      {
+        nama: "Pratama",
+        stiker: "🌟",
+        kategori: "Harapan",
+        pesan: "Sehat sehat terus semuahnya sampai ketemu di kelas 8. Jangan ribut ribut lagi ya teman teman 🤭   "
+      },
+      {
+        nama: "Rizky",
+        stiker: "🌟",
+        kategori: "Aspirasi",
+        pesan: "Teman teman, nanti kalau misalnya ada salah satu dari kita yang bilang sesuatu atau nasihat, tolong bangettt jangan Hah?, Hanyutttt atau kayak purs pura eh ada duit, HIHUuuuu atau ada yang cerita jangan bilang siapa?, nanyaaa. Tolong banget ya jangan gitu soalnya ga enak banget kalau digituin."
+      },
+      {
+        nama: "Fayodaa",
+        stiker: "🎮",
+        kategori: "Aspirasi",
+        pesan: "tolong jangan membatasi aktivitas kami,kami tahu aktivitas kami menganggu kalian,tapi apakah kalian tidak bisa melihat kami bahagia sesekali?"
+      },
+      {
+        nama: "Lesti",
+        stiker: "💖",
+        kategori: "Semangat",
+        pesan: "Assalamualaikum temen² apakah kabar nya hari iniii, kalian sudah makan semua jangan lupa makan yah nanti kalian sakittt klo telat makannn yahh temen temenku sahabat ku terbaik didunia"
+      },
+      {
+        nama: "Aprilia",
+        stiker: "🚀",
+        kategori: "Menyemangati",
+        pesan: "Semangat belajarnya ya teman teman! Karena tidak ada hasil yang mengkhianati usaha! Semoga kalian semua bisa mendapatkan hasil yang terbaik dan dimudahkan dalam setiap prosesnya!"
+      },
+      {
+        nama: "Mikha",
+        stiker: "💖",
+        kategori: "Semangat",
+        pesan: "Hai teman teman ku di kelas 7.9 Terimakasih telah menjadi teman ku yang pengertian dan selalu ada saat aku butuh . Terimakasih juga untuk segala kenangan yang telah kita buat yaa  Dan semoga kita bisa lebih saling mengerti , menghargai , dan kerja sama yaa "
+      },
+      {
+        nama: "Arief",
+        stiker: "🎮",
+        kategori: "Nasihat",
+        pesan: "Jangan sok kehebatan ya :D"
+      },
+      {
+        nama: "Keisha",
+        stiker: "🚀",
+        kategori: "Semangat",
+        pesan: "terus semangat menuntut ilmu ya, jangan malas.. masa depan mu.. kamu yang menentukan nya!"
+      },
+            {
+        nama: "Ilmi",
+        stiker: "💖",
+        kategori: "Harapan",
+        pesan: "kedepannya harus jadi lebih baik, kondusif, dk ngelawan, nurut,biar guru dk muak, AMIN YAALLAH. "
+      },
+            {
+        nama: "Zahira",
+        stiker: "🚀",
+        kategori: "Semangat",
+        pesan: "Semangat nya belajar nya, jangan malas dikelas"
+      },
+            {
+        nama: "Hanifah",
+        stiker: "🚀",
+        kategori: "Harapan",
+        pesan: "untuk lebih saling menghargai/menghormati satu sama lain dan tidak saling merendahkan satu sama lain"
+      },
+            {
+        nama: "Fathan",
+        stiker: "💖",
+        kategori: "Harapan",
+        pesan: "Jangan membedakan teman semoga kita semua gak ada yg risih satu sama lain"
+      },
+            {
+        nama: "Ihsan",
+        stiker: "🚀",
+        kategori: "Harapan",
+        pesan: "kurangin ngobrol/ berisik pas guru lagi ngejelasin"
+      },
+            {
+        nama: "Syafiyyah",
+        stiker: "🚀",
+        kategori: "Semangat",
+        pesan: "makasih udah jadi temen sekelas yang seru"
+      },
+            {
+        nama: "Delima",
+        stiker: "🚀",
+        kategori: "Semangat",
+        pesan: "Selalu kompak dan solid"
+      },
+    ];
+
+    /* ==========================================================================
+       FUNGSI RENDER KARTU PESAN
+       ========================================================================== */
+    const messagesContainer = document.getElementById('messagesContainer');
+
+    function renderPesanSiswa() {
+      messagesContainer.innerHTML = '';
+
+      daftarPesanSiswa.forEach((item, index) => {
+        // Ambil inisial huruf pertama nama untuk avatar
+        const inisial = item.nama.charAt(0).toUpperCase();
+
+        const card = document.createElement('article');
+        card.className = 'message-card';
+        // Sedikit jeda transisi berurutan untuk kartu yang muncul bersamaan
+        card.style.transitionDelay = `${(index % 3) * 100}ms`;
+
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="student-info">
+              <div class="avatar-circle" aria-hidden="true">${inisial}</div>
+              <div>
+                <div class="student-name">${item.nama}</div>
+              </div>
+            </div>
+            <div class="sticker-badge" aria-hidden="true">${item.stiker}</div>
+          </div>
+          <p class="message-body">"${item.pesan}"</p>
+          <span class="message-tag">#${item.kategori}</span>
+        `;
+
+        messagesContainer.appendChild(card);
+      });
+    }
+
+    /* ==========================================================================
+       ANIMASI AMPLOP PEMBUKA (OTOMATIS SAAT MUAT & BISA DIKLIK)
+       ========================================================================== */
+    const classEnvelope = document.getElementById('classEnvelope');
+    const envelopeTrigger = document.getElementById('envelopeTrigger');
+    const mainTitle = document.getElementById('mainTitle');
+
+    function toggleAmplop() {
+      classEnvelope.classList.toggle('is-open');
+    }
+
+    // Buka amplop otomatis 600ms setelah halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPesanSiswa();
+      setupScrollObserver();
+
+      setTimeout(() => {
+        classEnvelope.classList.add('is-open');
+      }, 600);
+    });
+
+    // Interaksi klik pada amplop maupun judul utama
+    envelopeTrigger.addEventListener('click', toggleAmplop);
+    mainTitle.addEventListener('click', toggleAmplop);
+
+    // Dukungan aksesibilitas keyboard (Enter / Spasi) pada amplop
+    envelopeTrigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleAmplop();
+      }
+    });
+
+    /* ==========================================================================
+       ANIMASI KARTU MUNCUL BERTAHAP SAAT SCROLL (INTERSECTION OBSERVER)
+       ========================================================================== */
+    function setupScrollObserver() {
+      const cards = document.querySelectorAll('.message-card');
+
+      // Cek apakah browser mendukung IntersectionObserver
+      if (!('IntersectionObserver' in window)) {
+        cards.forEach(card => card.classList.add('is-visible'));
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries, obs) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            // Hapus delay setelah muncul agar efek hover terasa instan
+            setTimeout(() => {
+              entry.target.style.transitionDelay = '0ms';
+            }, 700);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: '0px 0px -30px 0px'
+      });
+
+      cards.forEach(card => observer.observe(card));
+    }
+
+    /* ==========================================================================
+       EFEK PARTIKEL HATI & BINTANG JATUH (RINGAN & HEMAT MEMORI)
+       ========================================================================== */
+    const floatingContainer = document.getElementById('floatingContainer');
+    const icons = ['💗', '✨', '🌸', '💜', '⭐', '🩵'];
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function createFloatingIcon() {
+      // Hentikan pembuatan partikel jika pengguna mengaktifkan reduce motion atau tab tidak aktif
+      if (prefersReducedMotion.matches || document.hidden) return;
+
+      const el = document.createElement('span');
+      el.className = 'floating-item';
+      el.textContent = icons[Math.floor(Math.random() * icons.length)];
+
+      // Posisi horizontal, ukuran, dan durasi acak
+      const startLeft = Math.random() * 100;
+      const duration = 6 + Math.random() * 5; // 6 - 11 detik
+      const size = 0.8 + Math.random() * 0.6; // 0.8rem - 1.4rem
+
+      el.style.left = `${startLeft}vw`;
+      el.style.animationDuration = `${duration}s`;
+      el.style.fontSize = `${size}rem`;
+
+      floatingContainer.appendChild(el);
+
+      // Hapus elemen setelah animasi selesai agar DOM tetap ringan
+      setTimeout(() => {
+        el.remove();
+      }, duration * 1000);
+    }
+
+    // Munculkan 1 ikon setiap 1.4 detik agar tetap lembut dan tidak mengganggu bacaan
+    setInterval(createFloatingIcon, 1400);
+  </script>
+</body>
+</html>
